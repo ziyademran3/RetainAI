@@ -1,0 +1,122 @@
+{
+  "best_model": "Logistic Regression",
+  "dataset_size": 1470,
+  "train_size": 1176,
+  "test_size": 294,
+  "models": [
+    {
+      "name": "Logistic Regression",
+      "roc_auc": 0.8032,
+      "f1": 0.4511,
+      "recall": 0.6383,
+      "precision": 0.3488,
+      "accuracy": 0.7517,
+      "confusion_matrix": [
+        [
+          191,
+          56
+        ],
+        [
+          17,
+          30
+        ]
+      ]
+    },
+    {
+      "name": "Random Forest",
+      "roc_auc": 0.7998,
+      "f1": 0.4051,
+      "recall": 0.3404,
+      "precision": 0.5,
+      "accuracy": 0.8401,
+      "confusion_matrix": [
+        [
+          231,
+          16
+        ],
+        [
+          31,
+          16
+        ]
+      ]
+    },
+    {
+      "name": "Gradient Boosting",
+      "roc_auc": 0.8057,
+      "f1": 0.3279,
+      "recall": 0.2128,
+      "precision": 0.7143,
+      "accuracy": 0.8605,
+      "confusion_matrix": [
+        [
+          243,
+          4
+        ],
+        [
+          37,
+          10
+        ]
+      ]
+    }
+  ],
+  "best_confusion_matrix": [
+    [
+      191,
+      56
+    ],
+    [
+      17,
+      30
+    ]
+  ],
+  "global_feature_importance": [
+    {
+      "feature": "OverTime",
+      "importance": 0.3057
+    },
+    {
+      "feature": "NumCompaniesWorked",
+      "importance": 0.0802
+    },
+    {
+      "feature": "BusinessTravel",
+      "importance": 0.0646
+    },
+    {
+      "feature": "MaritalStatus",
+      "importance": 0.0641
+    },
+    {
+      "feature": "YearsSinceLastPromotion",
+      "importance": 0.0594
+    },
+    {
+      "feature": "JobSatisfaction",
+      "importance": 0.0455
+    },
+    {
+      "feature": "JobRole",
+      "importance": 0.0419
+    },
+    {
+      "feature": "TrainingTimesLastYear",
+      "importance": 0.0391
+    },
+    {
+      "feature": "YearsWithCurrManager",
+      "importance": 0.037
+    },
+    {
+      "feature": "JobInvolvement",
+      "importance": 0.0348
+    },
+    {
+      "feature": "MonthlyIncome",
+      "importance": 0.0308
+    },
+    {
+      "feature": "EnvironmentSatisfaction",
+      "importance": 0.0282
+    }
+  ]
+}

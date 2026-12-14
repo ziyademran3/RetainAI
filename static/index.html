@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetainAI — AI Employee Attrition Prediction</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v9c0 7 5 12 12 14z' fill='%231E293B'/%3E%3Cpath d='M16 2 28 7v9c0 7-5 12-12 14z' fill='%234F46E5'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <aside class="side" id="sidebar">
+      <div class="brand-row">
+        <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="RetainAI">
+          <path d="M16 2 4 7v9c0 7 5 12 12 14z" fill="#1E293B"></path>
+          <path d="M16 2 28 7v9c0 7-5 12-12 14z" fill="#4F46E5"></path>
+          <polyline points="7,18 12,18 14.5,12 18,22 20.5,16 25,16" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <span class="brand-text">RetainAI</span>
+      </div>
+
+      <button class="nav on" data-view="0" type="button" title="Overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h14V10"></path></svg>
+        <span class="nav-label" id="navLbl0">Overview</span>
+      </button>
+      <button class="nav" data-view="1" type="button" title="Employee Predictor">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>
+        <span class="nav-label" id="navLbl1">Employee Predictor</span>
+      </button>
+      <button class="nav" data-view="2" type="button" title="Batch Analysis">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>
+        <span class="nav-label" id="navLbl2">Batch Analysis</span>
+      </button>
+      <button class="nav" data-view="3" type="button" title="Model Performance">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"></path></svg>
+        <span class="nav-label" id="navLbl3">Model Performance</span>
+      </button>
+
+      <button class="nav nav-collapse" id="collapseBtn" type="button" aria-label="Collapse sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"></path></svg>
+      </button>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <div>
+          <h1 class="top-title" id="pageTitle">Overview</h1>
+          <div class="mut" id="pageSub">Workforce attrition at a glance</div>
+        </div>
+        <div class="top-actions">
+          <div class="seg" role="group" aria-label="Language">
+            <button id="btnEn" class="on" type="button" aria-pressed="true">EN</button>
+            <button id="btnAr" type="button" aria-pressed="false">AR</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SCREEN 0: OVERVIEW -->
+      <section class="pg active" id="screen-0">
+        <div class="grid">
+          <div class="c">
+            <div class="mut" data-i18n="kpiTotal">Total Employees</div>
+            <div class="kpi-val num-tabular" id="kpiTotal">—</div>
+          </div>
+          <div class="c">
+            <div class="mut" data-i18n="kpiRate">Overall Attrition Rate</div>
+            <div class="kpi-val num-tabular" id="kpiRate">—</div>
+          </div>
+          <div class="c">
+            <div class="mut" data-i18n="kpiHighRisk">High-Risk Employees</div>
+            <div class="kpi-val num-tabular" id="kpiHighRisk">—</div>
+          </div>
+          <div class="c">
+            <div class="mut" data-i18n="kpiAvgIncome">Avg Monthly Income</div>
+            <div class="kpi-val num-tabular" id="kpiAvgIncome">—</div>
+          </div>
+        </div>
+
+        <div class="grid-wide">
+          <div class="c">
+            <h2 class="h" data-i18n="cDept">Attrition Rate by Department</h2>
+            <div id="deptBars"></div>
+          </div>
+          <div class="c">
+            <h2 class="h" data-i18n="cOT">OverTime vs. Attrition</h2>
+            <div id="otBars"></div>
+          </div>
+          <div class="c">
+            <h2 class="h" data-i18n="cDrv">Top Attrition Drivers</h2>
+            <div id="driverBars"></div>
+          </div>
+        </div>
+
+        <div class="c">
+          <h2 class="h" data-i18n="cTop">Top At-Risk Employees</h2>
+          <div id="topRiskList"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: PREDICTOR & WHAT-IF -->
+      <section class="pg" id="screen-1">
+        <div class="split">
+          <div class="c">
+            <p class="gh" data-i18n="gDemo">Demographics & Role</p>
+            <div class="fld-grid">
+              <label class="fld">
+                <span class="fl"><span data-i18n="fAge">Age</span><b class="num-tabular" id="valAge">29</b></span>
+                <input type="range" id="fAge" min="18" max="60" step="1" value="29" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fDist">Distance From Home (km)</span><b class="num-tabular" id="valDist">12</b></span>
+                <input type="range" id="fDistance" min="1" max="30" step="1" value="12" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fDept">Department</span></span>
+                <select class="sel" id="fDepartment" style="margin-bottom:0">
+                  <option value="Sales">Sales</option>
+                  <option value="Research & Development">Research & Development</option>
+                  <option value="Human Resources">Human Resources</option>
+                </select>
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fRole">Job Role</span></span>
+                <select class="sel" id="fJobRole" style="margin-bottom:0">
+                  <option value="Sales Executive">Sales Executive</option>
+                  <option value="Sales Representative">Sales Representative</option>
+                  <option value="Research Scientist">Research Scientist</option>
+                  <option value="Laboratory Technician">Laboratory Technician</option>
+                  <option value="Manufacturing Director">Manufacturing Director</option>
+                  <option value="Healthcare Representative">Healthcare Representative</option>
+                  <option value="Manager">Manager</option>
+                  <option value="Research Director">Research Director</option>
+                  <option value="Human Resources">Human Resources</option>
+                </select>
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fTravel">Business Travel</span></span>
+                <select class="sel" id="fTravel" style="margin-bottom:0">
+                  <option value="Non-Travel">Non-Travel</option>
+                  <option value="Travel_Rarely" selected>Travel Rarely</option>
+                  <option value="Travel_Frequently">Travel Frequently</option>
+                </select>
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fMarital">Marital Status</span></span>
+                <select class="sel" id="fMarital" style="margin-bottom:0">
+                  <option value="Single">Single</option>
+                  <option value="Married" selected>Married</option>
+                  <option value="Divorced">Divorced</option>
+                </select>
+              </label>
+            </div>
+
+            <p class="gh" style="margin-top:20px" data-i18n="gComp">Compensation & Work</p>
+            <div class="fld-grid">
+              <label class="fld">
+                <span class="fl"><span data-i18n="fIncome">Monthly Income ($)</span><b class="num-tabular" id="valIncome">3200</b></span>
+                <input type="range" id="fIncome" min="1000" max="20000" step="100" value="3200" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fStock">Stock Option Level</span><b class="num-tabular" id="valStock">0</b></span>
+                <input type="range" id="fStock" min="0" max="3" step="1" value="0" />
+              </label>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;padding:8px 12px;background:#F8FAFC;border-radius:8px;">
+              <span style="font-size:13px;font-weight:500" data-i18n="fOT">OverTime</span>
+              <button class="btn sm" id="otToggleBtn" type="button" aria-pressed="true">Yes</button>
+            </div>
+
+            <p class="gh" style="margin-top:20px" data-i18n="gSat">Satisfaction & Tenure</p>
+            <div class="fld-grid">
+              <label class="fld">
+                <span class="fl"><span data-i18n="fJobSat">Job Satisfaction (1–4)</span><b class="num-tabular" id="valJobSat">2</b></span>
+                <input type="range" id="fJobSat" min="1" max="4" step="1" value="2" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fWorkLife">Work-Life Balance (1–4)</span><b class="num-tabular" id="valWorkLife">2</b></span>
+                <input type="range" id="fWorkLife" min="1" max="4" step="1" value="2" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fEnvSat">Environment Satisfaction (1–4)</span><b class="num-tabular" id="valEnvSat">3</b></span>
+                <input type="range" id="fEnvSat" min="1" max="4" step="1" value="3" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fYearsCo">Years at Company</span><b class="num-tabular" id="valYearsCo">2</b></span>
+                <input type="range" id="fYearsCompany" min="0" max="30" step="1" value="2" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="fYearsPromo">Years Since Last Promotion</span><b class="num-tabular" id="valYearsPromo">1</b></span>
+                <input type="range" id="fYearsPromo" min="0" max="15" step="1" value="1" />
+              </label>
+            </div>
+            <div class="error-banner" id="predictError"></div>
+            <button class="btn p" id="runPredictBtn" type="button" style="width:100%;margin-top:18px;padding:12px 16px;font-size:15px" data-i18n="btnPredict">Analyze & Predict Risk</button>
+          </div>
+
+          <div class="predictor-results">
+            <div class="c" style="text-align:center">
+              <h2 class="h" style="text-align:start" data-i18n="risk">Attrition Risk</h2>
+              <svg viewBox="0 0 200 120" style="width:100%;max-width:300px" role="img" aria-label="Attrition Risk Gauge">
+                <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round" pathLength="100"></path>
+                <path id="gaugeArc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#4F46E5" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"></path>
+                <text id="gaugeText" x="100" y="94" text-anchor="middle" font-size="34" font-weight="700" fill="#1E293B">0%</text>
+              </svg>
+              <div><span class="bd" id="gaugeBadge">—</span></div>
+            </div>
+
+            <div class="c">
+              <h2 class="h" data-i18n="explain">AI Explanation (Impact)</h2>
+              <div class="mut shap-legend">
+                <span style="color:#047857">← <span data-i18n="down">Reduces risk</span></span>
+                <span style="color:#B91C1C"><span data-i18n="up">Increases risk</span> →</span>
+              </div>
+              <div id="shapList"></div>
+              <div class="playbook-box" id="playbookBox">
+                <div class="playbook-title" data-i18n="playbookTitle">Recommended Retention Actions</div>
+                <ul class="playbook-list" id="playbookList"></ul>
+              </div>
+            </div>
+
+            <div class="c" style="border-color:#C7D2FE">
+              <h2 class="h" data-i18n="whatif">What-If Retention Simulator</h2>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                <span style="font-size:14px" data-i18n="offOT">Remove OverTime</span>
+                <button class="btn" id="simOtBtn" type="button" aria-pressed="false">Off</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                <span style="font-size:14px" data-i18n="simPromote">Promote Now (reset promo years)</span>
+                <button class="btn" id="simPromoBtn" type="button" aria-pressed="false">Off</button>
+              </div>
+              <label class="fld">
+                <span class="fl"><span data-i18n="hike">Salary hike</span><b class="num-tabular" id="valSimHike">+0%</b></span>
+                <input type="range" id="simHikeRange" min="0" max="30" step="1" value="0" />
+              </label>
+              <label class="fld">
+                <span class="fl"><span data-i18n="simJobSat">Boost Job Satisfaction</span><b class="num-tabular" id="valSimJobSat">+0</b></span>
+                <input type="range" id="simJobSatRange" min="0" max="3" step="1" value="0" />
+              </label>
+              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #F1F5F9">
+                <div>
+                  <div class="mut" data-i18n="sim">Simulated risk</div>
+                  <div class="num-tabular" id="simScoreVal" style="font-size:36px;font-weight:700;color:#1E293B">0%</div>
+                </div>
+                <span class="bd num-tabular" id="simDeltaBadge" style="background:#D1FAE5;color:#047857">0%</span>
+                <span class="mut"><span data-i18n="vs">vs. current</span> <span class="num-tabular" id="simBaseVal">—</span></span>
+              </div>
+              <div class="roi-box" id="roiBox">
+                <div class="roi-item"><span class="mut" data-i18n="roiReplace">Est. replacement cost</span><b class="num-tabular" id="roiReplaceVal">—</b></div>
+                <div class="roi-item"><span class="mut" data-i18n="roiCost">Annual hike cost</span><b class="num-tabular" id="roiCostVal">$0</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BATCH ANALYSIS -->
+      <section class="pg" id="screen-2">
+        <div class="dropzone" id="dropzone">
+          <input type="file" id="csvFileInput" accept=".csv" hidden />
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+          <div style="font-weight:600;margin:8px 0 4px" data-i18n="drop">Drag & drop your CSV here</div>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+            <button class="btn" id="browseCsvBtn" type="button" data-i18n="browse">Browse file</button>
+            <a class="btn" href="/api/batch/template" data-i18n="sample">Download sample template</a>
+            <button class="btn p" id="runBatchBtn" type="button" data-i18n="btnAnalyzeBatch" disabled style="opacity:0.55;cursor:not-allowed">Analyze CSV</button>
+          </div>
+          <div class="mut" id="selectedCsvInfo" style="margin-top:10px"></div>
+          <div class="error-banner" id="batchError"></div>
+        </div>
+
+        <div id="batchResultsArea" style="display:none;flex-direction:column;gap:20px;">
+          <div class="grid">
+            <div class="c" style="padding:16px">
+              <div class="mut" data-i18n="sumTotal">Total Uploaded</div>
+              <div class="num-tabular" id="batchTotalVal" style="font-size:28px;font-weight:700;color:#1E293B">0</div>
+            </div>
+            <div class="c" style="padding:16px">
+              <div class="mut" data-i18n="sumHigh">High Risk</div>
+              <div class="num-tabular" id="batchHighVal" style="font-size:28px;font-weight:700;color:#B91C1C">0</div>
+            </div>
+            <div class="c" style="padding:16px">
+              <div class="mut" data-i18n="sumMed">Medium Risk</div>
+              <div class="num-tabular" id="batchMedVal" style="font-size:28px;font-weight:700;color:#92400E">0</div>
+            </div>
+            <div class="c" style="padding:16px">
+              <div class="mut" data-i18n="sumLow">Low Risk</div>
+              <div class="num-tabular" id="batchLowVal" style="font-size:28px;font-weight:700;color:#047857">0</div>
+            </div>
+          </div>
+
+          <div class="dist-bar">
+            <div id="barHigh" style="flex:0;background:#EF4444"></div>
+            <div id="barMed" style="flex:0;background:#F59E0B"></div>
+            <div id="barLow" style="flex:1;background:#10B981"></div>
+          </div>
+
+          <div class="c" style="padding:0">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #E2E8F0">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+                <input class="in" type="search" id="batchSearch" placeholder="Search employees…" data-i18n-placeholder="search" />
+                <div class="seg" role="group" aria-label="Risk tier filter" id="batchTierGroup">
+                  <button type="button" class="on" data-tier="all" data-i18n="filterAll">All</button>
+                  <button type="button" data-tier="High" data-i18n="sumHigh">High Risk</button>
+                  <button type="button" data-tier="Medium" data-i18n="sumMed">Medium Risk</button>
+                  <button type="button" data-tier="Low" data-i18n="sumLow">Low Risk</button>
+                </div>
+              </div>
+              <button class="btn p" id="exportBatchBtn" type="button" data-i18n="export">Export Risk Report</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="t">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="cEmp">Employee</th>
+                    <th scope="col" data-i18n="cDept2">Department</th>
+                    <th scope="col" data-i18n="cRole">Job Role</th>
+                    <th scope="col" data-i18n="cIncome">Income</th>
+                    <th scope="col" data-i18n="cOTCol">OverTime</th>
+                    <th scope="col"><button class="th" id="sortScoreBtn" type="button"><span data-i18n="cScore">Risk Score</span> <span id="sortArrow">↓</span></button></th>
+                    <th scope="col" data-i18n="cFactor">Top Risk Factor</th>
+                    <th scope="col" data-i18n="cAction">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="batchTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: MODEL PERFORMANCE -->
+      <section class="pg" id="screen-3">
+        <div class="c" style="padding:0">
+          <div style="padding:20px 20px 0"><h2 class="h" data-i18n="cmp">Model Comparison</h2></div>
+          <div style="overflow-x:auto">
+            <table class="t">
+              <thead>
+                <tr>
+                  <th scope="col" style="width:32%" data-i18n="mdl">Model</th>
+                  <th scope="col" style="width:17%">ROC-AUC</th>
+                  <th scope="col" style="width:17%">F1-Score</th>
+                  <th scope="col" style="width:17%" data-i18n="rec">Recall</th>
+                  <th scope="col" style="width:17%" data-i18n="prec">Precision</th>
+                </tr>
+              </thead>
+              <tbody id="modelsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="mut" id="modelNote" style="padding:12px 20px 16px" data-i18n="note">Stratified 80/20 evaluation on 1,470 IBM HR records with class-imbalance handling.</div>
+        </div>
+
+        <div class="split">
+          <div class="c" style="flex:1 1 360px">
+            <h2 class="h" data-i18n="conf">Confusion Matrix</h2>
+            <div class="cm-grid" id="confusionMatrixGrid"></div>
+          </div>
+          <div class="c" style="flex:1.2 1 400px">
+            <h2 class="h" data-i18n="byJobRoleTitle">Attrition Rate by Job Role</h2>
+            <div id="jobRoleBars"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
