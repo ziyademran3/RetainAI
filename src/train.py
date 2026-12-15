@@ -19,7 +19,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_validate, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
@@ -46,13 +46,11 @@ def _compute_baseline_record(df_features: pd.DataFrame, numeric_features: list[s
 
 def _compute_dashboard_summary(
     df: pd.DataFrame,
-    best_pipeline: Pipeline,
-    feature_columns: list[str],
+    oof_probs: np.ndarray,
     global_importance: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    probs = best_pipeline.predict_proba(df[feature_columns])[:, 1]
     df_scored = df.copy()
-    df_scored["predicted_prob"] = probs
+    df_scored["predicted_prob"] = oof_probs
 
     active = df_scored[df_scored["Attrition"] == "No"].copy()
     high_risk_active = active[active["predicted_prob"] >= 0.65]
@@ -168,6 +166,7 @@ def train_and_save(
         "Gradient Boosting": GradientBoostingClassifier(random_state=42),
     }
 
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     model_results: list[dict[str, Any]] = []
     trained_pipelines: dict[str, Pipeline] = {}
 
@@ -176,6 +175,12 @@ def train_and_save(
             ("preprocessor", _build_preprocessor(numeric_features, categorical_features)),
             ("classifier", clf),
         ])
+        cv_scores = cross_validate(
+            pipe, X_train, y_train, cv=cv, scoring={"roc_auc": "roc_auc", "f1": "f1"}
+        )
+        cv_roc_auc = float(np.mean(cv_scores["test_roc_auc"]))
+        cv_f1 = float(np.mean(cv_scores["test_f1"]))
+
         pipe.fit(X_train, y_train)
         y_pred = pipe.predict(X_test)
         y_prob = pipe.predict_proba(X_test)[:, 1]
@@ -183,6 +188,8 @@ def train_and_save(
 
         model_results.append({
             "name": name,
+            "cv_roc_auc": round(cv_roc_auc, 4),
+            "cv_f1": round(cv_f1, 4),
             "roc_auc": round(float(roc_auc_score(y_test, y_prob)), 4),
             "f1": round(float(f1_score(y_test, y_pred, zero_division=0)), 4),
             "recall": round(float(recall_score(y_test, y_pred, zero_division=0)), 4),
@@ -192,7 +199,7 @@ def train_and_save(
         })
         trained_pipelines[name] = pipe
 
-    model_results.sort(key=lambda m: (m["f1"], m["roc_auc"]), reverse=True)
+    model_results.sort(key=lambda m: (m["cv_f1"], m["cv_roc_auc"]), reverse=True)
     best_model_info = model_results[0]
     best_name = best_model_info["name"]
     best_pipeline = trained_pipelines[best_name]
@@ -208,7 +215,22 @@ def train_and_save(
     ]
     global_importance.sort(key=lambda x: x["importance"], reverse=True)
 
-    baseline_record = _compute_baseline_record(X, numeric_features, categorical_features)
+    baseline_record = _compute_baseline_record(X_train, numeric_features, categorical_features)
+
+    # Out-of-sample probabilities for dashboard summary: OOF on train, held-out on test.
+    oof_probs = np.zeros(len(df), dtype=float)
+    train_oof = cross_val_predict(
+        Pipeline([
+            ("preprocessor", _build_preprocessor(numeric_features, categorical_features)),
+            ("classifier", candidates[best_name]),
+        ]),
+        X_train,
+        y_train,
+        cv=cv,
+        method="predict_proba",
+    )[:, 1]
+    oof_probs[X_train.index] = train_oof
+    oof_probs[X_test.index] = best_pipeline.predict_proba(X_test)[:, 1]
 
     bundle = {
         "pipeline": best_pipeline,
@@ -231,7 +253,7 @@ def train_and_save(
     }
     (out_reports / "metrics.json").write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
 
-    dashboard_summary = _compute_dashboard_summary(df, best_pipeline, feature_columns, global_importance)
+    dashboard_summary = _compute_dashboard_summary(df, oof_probs, global_importance)
     (out_reports / "dashboard_summary.json").write_text(
         json.dumps(dashboard_summary, indent=2), encoding="utf-8"
     )

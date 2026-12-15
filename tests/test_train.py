@@ -21,5 +21,7 @@ def test_train_and_save_creates_artifacts_without_leakage(tmp_path: Path):
     metrics = json.loads((tmp_path / "metrics.json").read_text(encoding="utf-8"))
     assert len(metrics["models"]) == 3
     for m in metrics["models"]:
+        assert 0.0 <= m["cv_roc_auc"] <= 1.0
+        assert 0.0 <= m["cv_f1"] <= 1.0
         assert 0.0 <= m["roc_auc"] <= 1.0
         assert 0.0 <= m["f1"] <= 1.0
