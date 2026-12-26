@@ -1,3 +1,4 @@
+from pathlib import Path
 from fastapi.testclient import TestClient
 from src.main import app
 
@@ -83,3 +84,25 @@ def test_batch_template_download():
     assert res.status_code == 200
     assert "EmployeeNumber" in res.text
     assert "OverTime" in res.text
+
+
+def test_dashboard_risk_distribution_and_ui_hooks():
+    r_dash = client.get("/api/dashboard")
+    assert r_dash.status_code == 200
+    kpis = r_dash.json()["kpis"]
+    dist = kpis["risk_distribution"]
+    assert dist["low"] + dist["medium"] + dist["high"] == dist["active_total"]
+    assert dist["high"] == kpis["high_risk_active_count"]
+
+    html = Path("static/index.html").read_text(encoding="utf-8")
+    for hook in ("distLowCount", "distMedCount", "distHighCount"):
+        assert hook in html
+
+
+def test_employees_directory_returns_all_active_employees():
+    res = client.get("/api/employees/directory")
+    assert res.status_code == 200
+    payload = res.json()
+    assert payload["summary"]["total"] == 1233
+    assert len(payload["rows"]) == 1233
+    assert payload["summary"]["high"] == 146

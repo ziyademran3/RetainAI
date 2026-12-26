@@ -3,370 +3,879 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RetainAI — AI Employee Attrition Prediction</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v9c0 7 5 12 12 14z' fill='%231E293B'/%3E%3Cpath d='M16 2 28 7v9c0 7-5 12-12 14z' fill='%234F46E5'/%3E%3C/svg%3E" />
+  <title>RetainAI — Turnover risk, before it turns into a resignation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='10' fill='%235B63D3'/%3E%3Cpath d='M16 6.5 24 9.8v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z' fill='rgba(255,255,255,0.16)'/%3E%3Cpolyline points='7.5,17 11.5,17 14,11.5 17.5,20.5 20.2,15 24.5,15' fill='none' stroke='%23FFFFFF' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.5' cy='15' r='2' fill='%2334D399'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    if (localStorage.getItem("retainai_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  </script>
 </head>
 <body>
-  <div class="app" id="appRoot">
-    <aside class="side" id="sidebar">
-      <div class="brand-row">
-        <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="RetainAI">
-          <path d="M16 2 4 7v9c0 7 5 12 12 14z" fill="#1E293B"></path>
-          <path d="M16 2 28 7v9c0 7-5 12-12 14z" fill="#4F46E5"></path>
-          <polyline points="7,18 12,18 14.5,12 18,22 20.5,16 25,16" fill="none" stroke="#10B981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
-        </svg>
-        <span class="brand-text">RetainAI</span>
+  <!-- ================= VIEW: MARKETING LANDING (#/) ================= -->
+  <div id="view-landing" class="route-view lp-view">
+    <header class="lp-nav">
+      <div class="lp-wrap lp-nav-inner">
+        <a href="#/" class="brand-link" data-nav-route="#/">
+          <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="RetainAI">
+            <rect width="32" height="32" rx="10" fill="#5B63D3"></rect>
+            <path d="M16 6.5 24 9.8v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="rgba(255,255,255,0.16)"></path>
+            <polyline points="7.5,17 11.5,17 14,11.5 17.5,20.5 20.2,15 24.5,15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            <circle cx="24.5" cy="15" r="2" fill="#34D399"></circle>
+          </svg>
+          <span class="brand-text">RetainAI</span>
+        </a>
+
+        <nav class="lp-links" aria-label="Primary">
+          <a href="#how" class="lp-anchor" data-anchor="how" data-i18n="lpNavHow">How it works</a>
+          <a href="#pricing" class="lp-anchor" data-anchor="pricing" data-i18n="lpNavPricing">Pricing</a>
+          <a href="#/portal" class="lp-link" data-i18n="lpNavPortal">For employees</a>
+        </nav>
+
+        <div class="lp-actions">
+          <button type="button" class="theme-toggle-btn" aria-label="Toggle dark mode"></button>
+          <div class="seg seg-sm lp-lang-seg" role="group" aria-label="Language">
+            <button id="lpBtnEn" class="lang-en-btn" type="button">EN</button>
+            <button id="lpBtnAr" class="lang-ar-btn" type="button">AR</button>
+          </div>
+          <a href="#/login" class="btn ghost" data-i18n="lpSignIn">Sign in</a>
+          <a href="#/onboarding?plan=pro" class="btn p lp-nav-cta" data-i18n="lpStartFree">Start free</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="lp-hero">
+        <div class="lp-wrap lp-hero-stack">
+          <span class="lp-pill" data-i18n="lpBadge">Attrition prediction for HR teams</span>
+          <h1 class="lp-h1" data-i18n="lpHeroTitle">Keep your best people before they decide to leave.</h1>
+          <p class="lp-lead" data-i18n="lpHeroSub">Upload your workforce CSV, train an explainable attrition model on your company data, and run retention simulations with clear ROI.</p>
+          <div class="lp-cta-row">
+            <a href="#/onboarding?plan=pro" class="btn p lp-btn-hero" data-i18n="lpHeroCtaStart">Start free trial</a>
+            <button type="button" class="btn soft lp-btn-hero" id="heroDemoBtn" data-i18n="lpHeroCtaDemo">See the demo</button>
+          </div>
+          <p class="mut lp-hero-note" data-i18n="lpHeroNote">14-day Pro trial · No credit card · Bilingual AR & EN</p>
+        </div>
+      </section>
+
+      <section class="lp-preview-section">
+        <div class="lp-preview-wrap">
+          <div class="lp-preview-tray">
+            <div class="lp-preview-sub lp-preview-kpi">
+              <div class="lp-preview-top-row">
+                <span class="lp-preview-lbl" data-i18n="lpPreviewLabel">High-risk active employees</span>
+                <span class="bd lp-soft-pill" data-i18n="lpPreviewLive">Live Demo Model</span>
+              </div>
+              <div class="lp-preview-big num-tabular" id="lpPreviewRiskCount">146</div>
+              <div class="lp-preview-pct" id="lpPreviewPct">16.1% attrition across 1,470 employees</div>
+              <div class="lp-preview-foot-inline mut" data-i18n="lpPreviewFoot">Simulated action: Remove OverTime → Risk drops significantly</div>
+            </div>
+
+            <div class="lp-preview-sub lp-preview-reasons">
+              <div class="lp-preview-emp-title">
+                <strong id="lpPreviewEmpId">E-2021 · Sales Representative</strong>
+                <span class="bd" style="background:var(--danger-bg);color:var(--danger-ink)" id="lpPreviewEmpScore">95%</span>
+              </div>
+              <div class="lp-driver-list" id="lpPreviewDrivers">
+                <div class="lp-driver-row">
+                  <span data-i18n="lpPrevDrv1">OverTime = Yes</span>
+                  <div class="lp-driver-bar"><div style="width:88%;background:#EE8AA3"></div></div>
+                </div>
+                <div class="lp-driver-row">
+                  <span data-i18n="lpPrevDrv2">Job Satisfaction = 1 / 4</span>
+                  <div class="lp-driver-bar"><div style="width:68%;background:#EE8AA3"></div></div>
+                </div>
+                <div class="lp-driver-row">
+                  <span data-i18n="lpPrevDrv3">Stock Option Level = 0</span>
+                  <div class="lp-driver-bar"><div style="width:52%;background:#EE8AA3"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-how-section" id="how">
+        <div class="lp-wrap">
+          <div class="lp-sec-head">
+            <h2 class="lp-h2" data-i18n="lpHowTitle">How it works</h2>
+            <p class="lp-sec-sub" data-i18n="lpHowSub">From raw HR spreadsheet to actionable retention plans in under five minutes.</p>
+          </div>
+          <div class="lp-steps-grid">
+            <article class="lp-step-col">
+              <div class="lp-step-num">1</div>
+              <h3 data-i18n="lpStep1Title">Upload your HR data</h3>
+              <p class="lp-step-copy" data-i18n="lpStep1Body">Import any employee CSV and map your attrition, department, salary, and overtime columns in seconds.</p>
+            </article>
+            <article class="lp-step-col">
+              <div class="lp-step-num">2</div>
+              <h3 data-i18n="lpStep2Title">We train your model</h3>
+              <p class="lp-step-copy" data-i18n="lpStep2Body">RetainAI evaluates Logistic Regression, Random Forest, and Gradient Boosting with Stratified K-Fold CV.</p>
+            </article>
+            <article class="lp-step-col">
+              <div class="lp-step-num">3</div>
+              <h3 data-i18n="lpStep3Title">Act on clear reasons</h3>
+              <p class="lp-step-copy" data-i18n="lpStep3Body">Test salary hikes, overtime removal, or promotions in the What-If ROI simulator and track team pulse surveys.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lp-pricing-section" id="pricing">
+        <div class="lp-pricing-wrap">
+          <div class="lp-sec-head">
+            <h2 class="lp-h2" data-i18n="lpPriceTitle">Simple pricing</h2>
+            <p class="lp-sec-sub" data-i18n="lpPriceSub">Start free or unlock custom company training, What-If simulations, and the Employee Portal.</p>
+          </div>
+          <div class="lp-pricing-grid">
+            <article class="lp-price-card">
+              <div class="lp-tier-name" data-i18n="tierStarterName">Starter</div>
+              <div class="lp-tier-price" data-i18n="tierStarterPrice">Free</div>
+              <p class="lp-tier-desc" data-i18n="tierStarterDesc">Try core risk analytics with a small team</p>
+              <ul class="lp-check-list">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierStarterF1">Up to 100 employees</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierStarterF2">Pre-trained Demo model</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierStarterF3">Overview dashboard & single predictor</span></li>
+              </ul>
+              <a href="#/onboarding?plan=starter" class="btn soft lp-btn-card full" data-i18n="tierStarterCta">Start free</a>
+            </article>
+
+            <article class="lp-price-card featured">
+              <div class="lp-tier-top">
+                <span class="lp-tier-name" data-i18n="tierProName">Pro</span>
+                <span class="bd lp-soft-pill" data-i18n="tierPopular">Most popular</span>
+              </div>
+              <div class="lp-tier-price num-tabular">$10 <span class="mut" data-i18n="tierProUnit">/ employee / month</span></div>
+              <p class="lp-tier-desc" data-i18n="tierProDesc">For growing HR teams building a retention program</p>
+              <ul class="lp-check-list">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierProF1">Up to 5,000 employees</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierProF2">Custom ML model trained on your CSV</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierProF3">What-If retention & ROI simulator</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierProF4">Employee Portal & anonymous Pulse Surveys</span></li>
+              </ul>
+              <a href="#/onboarding?plan=pro" class="btn p lp-btn-card full" data-i18n="tierProCta">Start 14-day trial</a>
+            </article>
+
+            <article class="lp-price-card">
+              <div class="lp-tier-name" data-i18n="tierEntName">Enterprise</div>
+              <div class="lp-tier-price num-tabular">$20 <span class="mut" data-i18n="tierEntUnit">/ employee / month</span></div>
+              <p class="lp-tier-desc" data-i18n="tierEntDesc">For multi-branch organizations and enterprise scale</p>
+              <ul class="lp-check-list">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierEntF1">Unlimited employees & batch scoring</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierEntF2">All Pro features & custom retraining</span></li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E9A68" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span data-i18n="tierEntF3">Dedicated onboarding & Admin controls</span></li>
+              </ul>
+              <a href="#/onboarding?plan=enterprise" class="btn soft lp-btn-card full" data-i18n="tierEntCta">Create Enterprise workspace</a>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="lp-footer">
+      <div class="lp-wrap lp-footer-inner">
+        <span class="mut">© 2026 RetainAI</span>
+        <div class="lp-footer-links">
+          <button type="button" class="link-btn" id="footerPrivacyBtn" data-i18n="lpPrivacy">Privacy</button>
+          <button type="button" class="link-btn" id="footerTermsBtn" data-i18n="lpTerms">Terms</button>
+          <a href="#/portal" data-i18n="lpNavPortal">For employees</a>
+          <a href="#/admin" data-i18n="lpAdmin">Admin</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= VIEW: AUTH (#/login & #/portal/login) ================= -->
+  <div id="view-auth" class="route-view">
+    <div class="auth-shell">
+      <div class="auth-card">
+        <div class="auth-top">
+          <a href="#/" class="brand-link">
+            <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="10" fill="#5B63D3"></rect>
+              <path d="M16 6.5 24 9.8v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="rgba(255,255,255,0.16)"></path>
+              <polyline points="7.5,17 11.5,17 14,11.5 17.5,20.5 20.2,15 24.5,15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+              <circle cx="24.5" cy="15" r="2" fill="#34D399"></circle>
+            </svg>
+            <span class="brand-text">RetainAI</span>
+          </a>
+          <div class="top-actions">
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle dark mode"></button>
+            <div class="seg seg-sm lp-lang-seg" role="group" aria-label="Language">
+              <button type="button" class="lang-en-btn">EN</button>
+              <button type="button" class="lang-ar-btn">AR</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="lp-pill" id="authAsideBadge" style="margin-bottom:12px">RetainAI Platform</span>
+        <h1 class="auth-title" id="authHeading">Sign in</h1>
+        <p class="mut" id="authSub" style="margin:0">Access your RetainAI workspace</p>
+
+        <form id="authForm" class="auth-form">
+          <label class="fld-block">
+            <span class="fl-lbl" data-i18n="authEmail">Work email</span>
+            <input class="in full" type="email" id="authEmailInput" dir="ltr" required placeholder="name@company.com" />
+          </label>
+          <label class="fld-block">
+            <span class="fl-lbl" data-i18n="authPassword">Password</span>
+            <input class="in full" type="password" id="authPassInput" dir="ltr" required placeholder="••••••••" />
+          </label>
+          <div class="auth-row-between">
+            <button type="button" class="link-btn" id="authResetBtn" data-i18n="authForgot">Reset demo password</button>
+            <a href="#/onboarding?plan=pro" class="link-btn" data-i18n="authCreateWs">Create workspace</a>
+          </div>
+          <div class="error-banner" id="authError"></div>
+          <button type="submit" class="btn p full auth-submit-btn" id="authSubmitBtn" data-i18n="lpSignIn">Sign in</button>
+        </form>
+
+        <div class="auth-demo-box">
+          <div class="mut" data-i18n="authDemoQuick">Quick Demo Accounts (1-click sign-in):</div>
+          <div class="auth-demo-btns" id="authDemoBtns">
+            <button type="button" class="btn soft sm" data-demo-role="hr" data-i18n="demoBtnHr">HR Demo (Oury · Nile Foods)</button>
+            <button type="button" class="btn soft sm" data-demo-role="employee" data-i18n="demoBtnEmp">Employee Demo (Oury)</button>
+            <button type="button" class="btn soft sm" data-demo-role="admin" data-i18n="demoBtnAdmin">Platform Admin</button>
+          </div>
+        </div>
       </div>
 
-      <button class="nav on" data-view="0" type="button" title="Overview">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h14V10"></path></svg>
-        <span class="nav-label" id="navLbl0">Overview</span>
-      </button>
-      <button class="nav" data-view="1" type="button" title="Employee Predictor">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"></path></svg>
-        <span class="nav-label" id="navLbl1">Employee Predictor</span>
-      </button>
-      <button class="nav" data-view="2" type="button" title="Batch Analysis">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M10 4v16"></path></svg>
-        <span class="nav-label" id="navLbl2">Batch Analysis</span>
-      </button>
-      <button class="nav" data-view="3" type="button" title="Model Performance">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"></path></svg>
-        <span class="nav-label" id="navLbl3">Model Performance</span>
-      </button>
+      <p class="mut auth-foot-note" id="authAsideBody"></p>
+    </div>
+  </div>
 
-      <button class="nav nav-collapse" id="collapseBtn" type="button" aria-label="Collapse sidebar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"></path></svg>
-      </button>
-    </aside>
-
-    <div class="main">
-      <header class="top">
-        <div>
-          <h1 class="top-title" id="pageTitle">Overview</h1>
-          <div class="mut" id="pageSub">Workforce attrition at a glance</div>
+  <!-- ================= VIEW: 4-STEP ONBOARDING (#/onboarding) ================= -->
+  <div id="view-onboarding" class="route-view">
+    <div class="onb-topbar">
+      <a href="#/" class="brand-link">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="10" fill="#5B63D3"></rect>
+          <path d="M16 6.5 24 9.8v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="rgba(255,255,255,0.16)"></path>
+          <polyline points="7.5,17 11.5,17 14,11.5 17.5,20.5 20.2,15 24.5,15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+          <circle cx="24.5" cy="15" r="2" fill="#34D399"></circle>
+        </svg>
+        <span class="brand-text">RetainAI</span>
+      </a>
+      <div class="top-actions">
+        <button type="button" class="theme-toggle-btn" aria-label="Toggle dark mode"></button>
+        <div class="seg seg-sm" role="group" aria-label="Language">
+          <button type="button" class="lang-en-btn">EN</button>
+          <button type="button" class="lang-ar-btn">AR</button>
         </div>
-        <div class="top-actions">
-          <div class="seg" role="group" aria-label="Language">
-            <button id="btnEn" class="on" type="button" aria-pressed="true">EN</button>
-            <button id="btnAr" type="button" aria-pressed="false">AR</button>
+        <a href="#/login" class="btn sm" data-i18n="lpSignIn">Sign in</a>
+      </div>
+    </div>
+
+    <div class="onb-grid">
+      <aside class="onb-side">
+        <h2 class="h" data-i18n="onbSideTitle">Workspace Setup</h2>
+        <div class="onb-steps" id="onbStepList">
+          <div class="onb-step active" data-step="1">
+            <span class="onb-step-num">1</span>
+            <div>
+              <strong data-i18n="onbS1Title">Create workspace</strong>
+              <div class="mut" data-i18n="onbS1Sub">Company details & plan</div>
+            </div>
+          </div>
+          <div class="onb-step" data-step="2">
+            <span class="onb-step-num">2</span>
+            <div>
+              <strong data-i18n="onbS2Title">Upload HR data</strong>
+              <div class="mut" data-i18n="onbS2Sub">CSV with 30+ rows</div>
+            </div>
+          </div>
+          <div class="onb-step" data-step="3">
+            <span class="onb-step-num">3</span>
+            <div>
+              <strong data-i18n="onbS3Title">Match columns</strong>
+              <div class="mut" data-i18n="onbS3Sub">Target & HR attributes</div>
+            </div>
+          </div>
+          <div class="onb-step" data-step="4">
+            <span class="onb-step-num">4</span>
+            <div>
+              <strong data-i18n="onbS4Title">Train model</strong>
+              <div class="mut" data-i18n="onbS4Sub">Evaluate & launch</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="onb-main">
+        <!-- Step 1 -->
+        <div class="c onb-card" id="onbPane1">
+          <h1 class="top-title" data-i18n="onbS1Title">Create workspace</h1>
+          <p class="mut" data-i18n="onbS1Desc">Set up your company account and select your subscription tier.</p>
+          <form id="onbForm1" class="onb-form-grid">
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbCompanyName">Company name</span>
+              <input class="in full" type="text" id="onbCompany" required placeholder="e.g. Nile Tech" />
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbCompanySize">Number of employees</span>
+              <select class="sel" id="onbSize" style="margin-bottom:0">
+                <option value="Under 100">Under 100</option>
+                <option value="100-500" selected>100–500</option>
+                <option value="500-2,000">500–2,000</option>
+                <option value="Over 2,000">Over 2,000</option>
+              </select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbPlan">Subscription plan</span>
+              <select class="sel" id="onbPlan" style="margin-bottom:0">
+                <option value="starter">Starter (Free — up to 100 rows, Demo model)</option>
+                <option value="pro" selected>Pro ($10/emp/mo — Custom ML, What-If & Portal)</option>
+                <option value="enterprise">Enterprise ($20/emp/mo — Unlimited, Full Platform)</option>
+              </select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbFullName">Your full name</span>
+              <input class="in full" type="text" id="onbFullName" required placeholder="Oury" />
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="authEmail">Work email</span>
+              <input class="in full" type="email" id="onbEmail" required placeholder="hr@company.com" />
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="authPassword">Password (min 6 chars)</span>
+              <input class="in full" type="password" id="onbPassword" required minlength="6" placeholder="••••••••" />
+            </label>
+            <div class="onb-span-full">
+              <div class="error-banner" id="onbErr1"></div>
+              <div class="onb-btn-row">
+                <a href="#/" class="btn" data-i18n="btnBack">Back</a>
+                <button type="submit" class="btn p" id="onbNext1" data-i18n="btnContinue">Continue</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="c onb-card" id="onbPane2" style="display:none">
+          <h1 class="top-title" data-i18n="onbS2Title">Upload HR data</h1>
+          <p class="mut" data-i18n="onbS2Desc">Upload a CSV with historical stayed/left records (30+ rows recommended for custom training) or load the built-in sample.</p>
+          <div class="dropzone" id="onbDropzone">
+            <input type="file" id="onbCsvInput" accept=".csv" hidden />
+            <div style="font-weight:600;margin-bottom:8px" data-i18n="drop">Drag & drop your CSV here</div>
+            <div class="onb-btn-row" style="justify-content:center">
+              <button type="button" class="btn" id="onbBrowseBtn" data-i18n="browse">Browse file</button>
+              <a class="btn" href="/api/batch/template" data-i18n="sample">Download sample template</a>
+            </div>
+            <div class="mut" id="onbFileInfo" style="margin-top:10px"></div>
+          </div>
+          <div id="onbPreviewBox" style="display:none;margin-top:16px">
+            <div class="mut" id="onbPreviewSummary" style="margin-bottom:8px"></div>
+            <div style="overflow-x:auto"><table class="t" id="onbPreviewTable"></table></div>
+          </div>
+          <div class="error-banner" id="onbErr2"></div>
+          <div class="onb-btn-row">
+            <button type="button" class="btn" id="onbBack2" data-i18n="btnBack">Back</button>
+            <button type="button" class="btn p" id="onbNext2" disabled data-i18n="btnContinue">Continue</button>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="c onb-card" id="onbPane3" style="display:none">
+          <h1 class="top-title" data-i18n="onbS3Title">Match columns</h1>
+          <p class="mut" data-i18n="onbS3Desc">Select your target attrition column and map optional HR fields for dashboards and What-If simulations.</p>
+          <div class="onb-form-grid" id="onbMappingForm">
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbTargetCol">Attrition target column *</span>
+              <select class="sel" id="mapTargetCol" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbPositiveVal">Value meaning "Left" *</span>
+              <input class="in full" type="text" id="mapPositiveVal" list="mapPositiveOptions" value="Yes" />
+              <datalist id="mapPositiveOptions"></datalist>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="onbIdCol">Employee ID column</span>
+              <select class="sel" id="mapIdCol" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fDept">Department</span>
+              <select class="sel map-sem" data-role="department" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fRole">Job Role</span>
+              <select class="sel map-sem" data-role="job_role" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fIncome">Monthly Income</span>
+              <select class="sel map-sem" data-role="monthly_income" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fOT">OverTime</span>
+              <select class="sel map-sem" data-role="over_time" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fJobSat">Job Satisfaction</span>
+              <select class="sel map-sem" data-role="job_satisfaction" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fYearsCo">Years at Company</span>
+              <select class="sel map-sem" data-role="years_at_company" style="margin-bottom:0"></select>
+            </label>
+            <label class="fld-block">
+              <span class="fl-lbl" data-i18n="fYearsPromo">Years Since Promotion</span>
+              <select class="sel map-sem" data-role="years_since_last_promotion" style="margin-bottom:0"></select>
+            </label>
+          </div>
+          <div class="error-banner" id="onbErr3"></div>
+          <div class="onb-btn-row">
+            <button type="button" class="btn" id="onbBack3" data-i18n="btnBack">Back</button>
+            <button type="button" class="btn p" id="onbNext3" data-i18n="onbBtnTrain">Train & Launch Workspace</button>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="c onb-card" id="onbPane4" style="display:none">
+          <h1 class="top-title" data-i18n="onbS4Title">Train model</h1>
+          <div id="onbTrainStatus" class="onb-train-box"></div>
+          <div class="error-banner" id="onbErr4"></div>
+          <div class="onb-btn-row" id="onbDoneActions" style="display:none">
+            <button type="button" class="btn" id="onbBack4" data-i18n="btnBack">Back</button>
+            <button type="button" class="btn p" id="onbLaunchBtn" data-i18n="onbBtnLaunch">Open HR Workspace</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= VIEW: HR WORKSPACE (#/dashboard) ================= -->
+  <div id="view-hr" class="route-view">
+    <div class="hr-app" id="appRoot">
+      <header class="hr-topbar">
+        <div class="hr-nav-wrap">
+          <div class="hr-nav-start">
+            <a href="#/" class="brand-link">
+              <svg width="30" height="30" viewBox="0 0 32 32" role="img" aria-label="RetainAI">
+                <rect width="32" height="32" rx="10" fill="#5B63D3"></rect>
+                <path d="M16 6.5 24 9.8v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="rgba(255,255,255,0.16)"></path>
+                <polyline points="7.5,17 11.5,17 14,11.5 17.5,20.5 20.2,15 24.5,15" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                <circle cx="24.5" cy="15" r="2" fill="#34D399"></circle>
+              </svg>
+              <span class="brand-text">RetainAI</span>
+            </a>
+
+            <nav class="hr-nav-tabs" aria-label="Workspace navigation">
+              <button class="nav on" data-view="0" type="button" title="Dashboard"><span class="nav-label" id="navLbl0">Dashboard</span></button>
+              <button class="nav" data-view="1" type="button" title="Employees"><span class="nav-label" id="navLbl1">Employees</span></button>
+              <button class="nav" data-view="3" type="button" title="Accounts"><span class="nav-label" id="navLbl3">Accounts</span></button>
+              <button class="nav" data-view="4" type="button" title="Pulse Surveys"><span class="nav-label" id="navLbl4">Surveys</span></button>
+              <button class="nav" data-view="5" type="button" title="Requests"><span class="nav-label" id="navLbl5">Requests</span></button>
+              <button class="nav" data-view="7" type="button" title="Reports"><span class="nav-label" id="navLbl7">Reports</span></button>
+              <button class="nav" data-view="2" type="button" title="Model"><span class="nav-label" id="navLbl2">Model</span></button>
+            </nav>
+          </div>
+
+          <div class="top-actions">
+            <button type="button" class="bd top-plan-pill" id="hrWorkspaceBadge">Pro plan</button>
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle dark mode"></button>
+            <div class="seg seg-sm lp-lang-seg" role="group" aria-label="Language">
+              <button id="btnEn" class="on lang-en-btn" type="button" aria-pressed="true">EN</button>
+              <button id="btnAr" class="lang-ar-btn" type="button" aria-pressed="false">AR</button>
+            </div>
+            <button type="button" class="top-user-chip" id="hrUserChip">
+              <span class="top-user-avatar" id="hrUserAvatar">OU</span>
+              <span class="top-user-meta">
+                <span class="top-user-name" id="hrUserName" dir="auto">Oury</span>
+                <span class="top-user-ws" id="hrUserWs" dir="auto">Nile Foods</span>
+              </span>
+            </button>
+            <button type="button" class="btn ghost sm top-quiet-btn" id="hrLogoutBtn" data-i18n="btnSignOut">Sign out</button>
           </div>
         </div>
       </header>
 
-      <!-- SCREEN 0: OVERVIEW -->
-      <section class="pg active" id="screen-0">
-        <div class="grid">
-          <div class="c">
-            <div class="mut" data-i18n="kpiTotal">Total Employees</div>
-            <div class="kpi-val num-tabular" id="kpiTotal">—</div>
+      <main class="hr-container">
+        <div class="hr-page-head-row">
+          <div class="hr-page-head">
+            <h1 class="hr-page-title" id="pageTitle">Dashboard</h1>
+            <div class="mut" id="pageSub">Workforce attrition at a glance</div>
           </div>
-          <div class="c">
-            <div class="mut" data-i18n="kpiRate">Overall Attrition Rate</div>
-            <div class="kpi-val num-tabular" id="kpiRate">—</div>
+          <div id="dashTopActions" class="emp-top-actions">
+            <button type="button" class="btn p" id="dashReportBtn" data-i18n="btnGenerateReport">Export report</button>
           </div>
-          <div class="c">
-            <div class="mut" data-i18n="kpiHighRisk">High-Risk Employees</div>
-            <div class="kpi-val num-tabular" id="kpiHighRisk">—</div>
+          <div id="empTopActions" class="emp-top-actions" style="display:none">
+            <button type="button" class="btn soft" id="toggleCsvDrawerBtn" data-i18n="btnUploadCsv">Upload CSV</button>
+            <button type="button" class="btn p" id="openScoreModeBtn" data-i18n="btnScoreEmployee">Add employee</button>
           </div>
-          <div class="c">
-            <div class="mut" data-i18n="kpiAvgIncome">Avg Monthly Income</div>
-            <div class="kpi-val num-tabular" id="kpiAvgIncome">—</div>
+          <div id="surveysTopActions" class="emp-top-actions" style="display:none">
+            <button type="button" class="btn p" id="openNewSurveyModalBtn" data-i18n="btnNewSurvey">New survey</button>
           </div>
         </div>
 
-        <div class="grid-wide">
-          <div class="c">
-            <h2 class="h" data-i18n="cDept">Attrition Rate by Department</h2>
-            <div id="deptBars"></div>
-          </div>
-          <div class="c">
-            <h2 class="h" data-i18n="cOT">OverTime vs. Attrition</h2>
-            <div id="otBars"></div>
-          </div>
-          <div class="c">
-            <h2 class="h" data-i18n="cDrv">Top Attrition Drivers</h2>
-            <div id="driverBars"></div>
-          </div>
-        </div>
+        <div id="hrStarterNotice" class="tier-banner" style="display:none"></div>
 
-        <div class="c">
-          <h2 class="h" data-i18n="cTop">Top At-Risk Employees</h2>
-          <div id="topRiskList"></div>
-        </div>
-      </section>
-
-      <!-- SCREEN 1: PREDICTOR & WHAT-IF -->
-      <section class="pg" id="screen-1">
-        <div class="split">
-          <div class="c">
-            <p class="gh" data-i18n="gDemo">Demographics & Role</p>
-            <div class="fld-grid">
-              <label class="fld">
-                <span class="fl"><span data-i18n="fAge">Age</span><b class="num-tabular" id="valAge">29</b></span>
-                <input type="range" id="fAge" min="18" max="60" step="1" value="29" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fDist">Distance From Home (km)</span><b class="num-tabular" id="valDist">12</b></span>
-                <input type="range" id="fDistance" min="1" max="30" step="1" value="12" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fDept">Department</span></span>
-                <select class="sel" id="fDepartment" style="margin-bottom:0">
-                  <option value="Sales">Sales</option>
-                  <option value="Research & Development">Research & Development</option>
-                  <option value="Human Resources">Human Resources</option>
-                </select>
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fRole">Job Role</span></span>
-                <select class="sel" id="fJobRole" style="margin-bottom:0">
-                  <option value="Sales Executive">Sales Executive</option>
-                  <option value="Sales Representative">Sales Representative</option>
-                  <option value="Research Scientist">Research Scientist</option>
-                  <option value="Laboratory Technician">Laboratory Technician</option>
-                  <option value="Manufacturing Director">Manufacturing Director</option>
-                  <option value="Healthcare Representative">Healthcare Representative</option>
-                  <option value="Manager">Manager</option>
-                  <option value="Research Director">Research Director</option>
-                  <option value="Human Resources">Human Resources</option>
-                </select>
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fTravel">Business Travel</span></span>
-                <select class="sel" id="fTravel" style="margin-bottom:0">
-                  <option value="Non-Travel">Non-Travel</option>
-                  <option value="Travel_Rarely" selected>Travel Rarely</option>
-                  <option value="Travel_Frequently">Travel Frequently</option>
-                </select>
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fMarital">Marital Status</span></span>
-                <select class="sel" id="fMarital" style="margin-bottom:0">
-                  <option value="Single">Single</option>
-                  <option value="Married" selected>Married</option>
-                  <option value="Divorced">Divorced</option>
-                </select>
-              </label>
+        <!-- SCREEN 0: OVERVIEW -->
+        <section class="pg active" id="screen-0">
+          <div class="dash-tray">
+            <div class="dash-tray-main">
+              <div class="mut" data-i18n="kpiHighRisk">High-Risk Employees</div>
+              <div class="dash-tray-num num-tabular" id="kpiHighRisk">—</div>
+              <button type="button" class="link-btn" id="dashReviewBtn" data-i18n="btnReviewThem">Review them →</button>
             </div>
-
-            <p class="gh" style="margin-top:20px" data-i18n="gComp">Compensation & Work</p>
-            <div class="fld-grid">
-              <label class="fld">
-                <span class="fl"><span data-i18n="fIncome">Monthly Income ($)</span><b class="num-tabular" id="valIncome">3200</b></span>
-                <input type="range" id="fIncome" min="1000" max="20000" step="100" value="3200" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fStock">Stock Option Level</span><b class="num-tabular" id="valStock">0</b></span>
-                <input type="range" id="fStock" min="0" max="3" step="1" value="0" />
-              </label>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;padding:8px 12px;background:#F8FAFC;border-radius:8px;">
-              <span style="font-size:13px;font-weight:500" data-i18n="fOT">OverTime</span>
-              <button class="btn sm" id="otToggleBtn" type="button" aria-pressed="true">Yes</button>
-            </div>
-
-            <p class="gh" style="margin-top:20px" data-i18n="gSat">Satisfaction & Tenure</p>
-            <div class="fld-grid">
-              <label class="fld">
-                <span class="fl"><span data-i18n="fJobSat">Job Satisfaction (1–4)</span><b class="num-tabular" id="valJobSat">2</b></span>
-                <input type="range" id="fJobSat" min="1" max="4" step="1" value="2" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fWorkLife">Work-Life Balance (1–4)</span><b class="num-tabular" id="valWorkLife">2</b></span>
-                <input type="range" id="fWorkLife" min="1" max="4" step="1" value="2" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fEnvSat">Environment Satisfaction (1–4)</span><b class="num-tabular" id="valEnvSat">3</b></span>
-                <input type="range" id="fEnvSat" min="1" max="4" step="1" value="3" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fYearsCo">Years at Company</span><b class="num-tabular" id="valYearsCo">2</b></span>
-                <input type="range" id="fYearsCompany" min="0" max="30" step="1" value="2" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="fYearsPromo">Years Since Last Promotion</span><b class="num-tabular" id="valYearsPromo">1</b></span>
-                <input type="range" id="fYearsPromo" min="0" max="15" step="1" value="1" />
-              </label>
-            </div>
-            <div class="error-banner" id="predictError"></div>
-            <button class="btn p" id="runPredictBtn" type="button" style="width:100%;margin-top:18px;padding:12px 16px;font-size:15px" data-i18n="btnPredict">Analyze & Predict Risk</button>
-          </div>
-
-          <div class="predictor-results">
-            <div class="c" style="text-align:center">
-              <h2 class="h" style="text-align:start" data-i18n="risk">Attrition Risk</h2>
-              <svg viewBox="0 0 200 120" style="width:100%;max-width:300px" role="img" aria-label="Attrition Risk Gauge">
-                <path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#E2E8F0" stroke-width="16" stroke-linecap="round" pathLength="100"></path>
-                <path id="gaugeArc" d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#4F46E5" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"></path>
-                <text id="gaugeText" x="100" y="94" text-anchor="middle" font-size="34" font-weight="700" fill="#1E293B">0%</text>
-              </svg>
-              <div><span class="bd" id="gaugeBadge">—</span></div>
-            </div>
-
-            <div class="c">
-              <h2 class="h" data-i18n="explain">AI Explanation (Impact)</h2>
-              <div class="mut shap-legend">
-                <span style="color:#047857">← <span data-i18n="down">Reduces risk</span></span>
-                <span style="color:#B91C1C"><span data-i18n="up">Increases risk</span> →</span>
+            <div class="dash-tray-right">
+              <div class="dash-dist-bar">
+                <div id="dashBarLow" style="flex:1;background:#6EE7B7"></div>
+                <div id="dashBarMed" style="flex:0;background:#FCD34D"></div>
+                <div id="dashBarHigh" style="flex:0;background:#EE6B8A"></div>
               </div>
-              <div id="shapList"></div>
-              <div class="playbook-box" id="playbookBox">
-                <div class="playbook-title" data-i18n="playbookTitle">Recommended Retention Actions</div>
-                <ul class="playbook-list" id="playbookList"></ul>
+              <div class="dash-dist-legend num-tabular" id="dashDistLegend">
+                <span class="dash-dist-item"><i class="dash-dist-dot" style="background:#6EE7B7"></i><b id="distLowCount">—</b> <span class="mut" data-i18n="distLow">Low</span></span>
+                <span class="dash-dist-item"><i class="dash-dist-dot" style="background:#FCD34D"></i><b id="distMedCount">—</b> <span class="mut" data-i18n="distMedium">Medium</span></span>
+                <span class="dash-dist-item"><i class="dash-dist-dot" style="background:#EE6B8A"></i><b id="distHighCount">—</b> <span class="mut" data-i18n="distHigh">High</span></span>
               </div>
             </div>
+          </div>
 
-            <div class="c" style="border-color:#C7D2FE">
-              <h2 class="h" data-i18n="whatif">What-If Retention Simulator</h2>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
-                <span style="font-size:14px" data-i18n="offOT">Remove OverTime</span>
-                <button class="btn" id="simOtBtn" type="button" aria-pressed="false">Off</button>
+          <div class="dash-open-grid">
+            <div class="dash-col">
+              <div class="dash-col-head">
+                <h2 class="h" style="margin:0" data-i18n="cTop">Needs attention</h2>
+                <button type="button" class="link-btn" id="dashSeeAllBtn" data-i18n="btnSeeAll">See all</button>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-                <span style="font-size:14px" data-i18n="simPromote">Promote Now (reset promo years)</span>
-                <button class="btn" id="simPromoBtn" type="button" aria-pressed="false">Off</button>
+              <div id="topRiskList"></div>
+            </div>
+
+            <div class="dash-col">
+              <div class="dash-col-head">
+                <h2 class="h" style="margin:0" data-i18n="cDrv">What drives risk</h2>
+                <button type="button" class="link-btn" id="dashInsightsBtn" data-i18n="btnInsights">Insights</button>
               </div>
-              <label class="fld">
-                <span class="fl"><span data-i18n="hike">Salary hike</span><b class="num-tabular" id="valSimHike">+0%</b></span>
-                <input type="range" id="simHikeRange" min="0" max="30" step="1" value="0" />
-              </label>
-              <label class="fld">
-                <span class="fl"><span data-i18n="simJobSat">Boost Job Satisfaction</span><b class="num-tabular" id="valSimJobSat">+0</b></span>
-                <input type="range" id="simJobSatRange" min="0" max="3" step="1" value="0" />
-              </label>
-              <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #F1F5F9">
-                <div>
-                  <div class="mut" data-i18n="sim">Simulated risk</div>
-                  <div class="num-tabular" id="simScoreVal" style="font-size:36px;font-weight:700;color:#1E293B">0%</div>
+              <div id="driverBars"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 1: UNIFIED EMPLOYEES (LIST + CSV + PREDICTOR/WHAT-IF) -->
+        <section class="pg" id="screen-1">
+          <!-- Mode A: Employees List & Batch CSV -->
+          <div id="empListMode" style="display:flex;flex-direction:column;gap:24px">
+            <div id="csvUploadDrawer" class="dropzone" style="display:none">
+              <input type="file" id="csvFileInput" accept=".csv" hidden />
+              <div class="dropzone-row">
+                <div class="dropzone-lead">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5B63D3" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
+                  <div>
+                    <div style="font-weight:600;font-size:14px" data-i18n="drop">Drag & drop your CSV here</div>
+                    <div class="mut" id="selectedCsvInfo"></div>
+                  </div>
                 </div>
-                <span class="bd num-tabular" id="simDeltaBadge" style="background:#D1FAE5;color:#047857">0%</span>
-                <span class="mut"><span data-i18n="vs">vs. current</span> <span class="num-tabular" id="simBaseVal">—</span></span>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                  <button class="btn soft sm" id="browseCsvBtn" type="button" data-i18n="browse">Browse file</button>
+                  <a class="btn ghost sm" href="/api/batch/template" data-i18n="sample">Download sample template</a>
+                  <button class="btn p sm" id="runBatchBtn" type="button" data-i18n="btnAnalyzeBatch" disabled style="opacity:0.55;cursor:not-allowed">Analyze CSV</button>
+                </div>
               </div>
-              <div class="roi-box" id="roiBox">
-                <div class="roi-item"><span class="mut" data-i18n="roiReplace">Est. replacement cost</span><b class="num-tabular" id="roiReplaceVal">—</b></div>
-                <div class="roi-item"><span class="mut" data-i18n="roiCost">Annual hike cost</span><b class="num-tabular" id="roiCostVal">$0</b></div>
-              </div>
+              <div class="error-banner" id="batchError"></div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- SCREEN 2: BATCH ANALYSIS -->
-      <section class="pg" id="screen-2">
-        <div class="dropzone" id="dropzone">
-          <input type="file" id="csvFileInput" accept=".csv" hidden />
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg>
-          <div style="font-weight:600;margin:8px 0 4px" data-i18n="drop">Drag & drop your CSV here</div>
-          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:12px">
-            <button class="btn" id="browseCsvBtn" type="button" data-i18n="browse">Browse file</button>
-            <a class="btn" href="/api/batch/template" data-i18n="sample">Download sample template</a>
-            <button class="btn p" id="runBatchBtn" type="button" data-i18n="btnAnalyzeBatch" disabled style="opacity:0.55;cursor:not-allowed">Analyze CSV</button>
-          </div>
-          <div class="mut" id="selectedCsvInfo" style="margin-top:10px"></div>
-          <div class="error-banner" id="batchError"></div>
-        </div>
-
-        <div id="batchResultsArea" style="display:none;flex-direction:column;gap:20px;">
-          <div class="grid">
-            <div class="c" style="padding:16px">
-              <div class="mut" data-i18n="sumTotal">Total Uploaded</div>
-              <div class="num-tabular" id="batchTotalVal" style="font-size:28px;font-weight:700;color:#1E293B">0</div>
-            </div>
-            <div class="c" style="padding:16px">
-              <div class="mut" data-i18n="sumHigh">High Risk</div>
-              <div class="num-tabular" id="batchHighVal" style="font-size:28px;font-weight:700;color:#B91C1C">0</div>
-            </div>
-            <div class="c" style="padding:16px">
-              <div class="mut" data-i18n="sumMed">Medium Risk</div>
-              <div class="num-tabular" id="batchMedVal" style="font-size:28px;font-weight:700;color:#92400E">0</div>
-            </div>
-            <div class="c" style="padding:16px">
-              <div class="mut" data-i18n="sumLow">Low Risk</div>
-              <div class="num-tabular" id="batchLowVal" style="font-size:28px;font-weight:700;color:#047857">0</div>
-            </div>
-          </div>
-
-          <div class="dist-bar">
-            <div id="barHigh" style="flex:0;background:#EF4444"></div>
-            <div id="barMed" style="flex:0;background:#F59E0B"></div>
-            <div id="barLow" style="flex:1;background:#10B981"></div>
-          </div>
-
-          <div class="c" style="padding:0">
-            <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #E2E8F0">
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-                <input class="in" type="search" id="batchSearch" placeholder="Search employees…" data-i18n-placeholder="search" />
-                <div class="seg" role="group" aria-label="Risk tier filter" id="batchTierGroup">
+            <div id="batchResultsArea" style="display:flex;flex-direction:column;gap:24px">
+              <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center">
+                <div class="pill-filters" role="group" aria-label="Risk tier filter" id="batchTierGroup">
                   <button type="button" class="on" data-tier="all" data-i18n="filterAll">All</button>
-                  <button type="button" data-tier="High" data-i18n="sumHigh">High Risk</button>
-                  <button type="button" data-tier="Medium" data-i18n="sumMed">Medium Risk</button>
-                  <button type="button" data-tier="Low" data-i18n="sumLow">Low Risk</button>
+                  <button type="button" data-tier="High" data-i18n="distHigh">High</button>
+                  <button type="button" data-tier="Medium" data-i18n="distMedium">Medium</button>
+                  <button type="button" data-tier="Low" data-i18n="distLow">Low</button>
+                </div>
+                <div class="emp-toolbar-end">
+                  <button type="button" class="btn ghost sm top-quiet-btn" id="exportBatchBtn" data-i18n="export">Export CSV</button>
+                  <div class="pill-search-wrap">
+                    <svg class="pill-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input class="in pill-search" type="search" id="batchSearch" placeholder="Search ID or job role…" data-i18n-placeholder="search" />
+                  </div>
                 </div>
               </div>
-              <button class="btn p" id="exportBatchBtn" type="button" data-i18n="export">Export Risk Report</button>
+
+              <div style="overflow-x:auto">
+                <table class="t t-calm">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="cEmp">Employee</th>
+                      <th scope="col" data-i18n="cDept2">Department</th>
+                      <th scope="col" data-i18n="cIncome">Income</th>
+                      <th scope="col" data-i18n="cFactor">Main reason</th>
+                      <th scope="col" style="text-align:end"><button class="th" id="sortScoreBtn" type="button"><span data-i18n="cScore">Risk</span> <span id="sortArrow">↓</span></button></th>
+                    </tr>
+                  </thead>
+                  <tbody id="batchTableBody"></tbody>
+                </table>
+              </div>
+              <div class="batch-more-wrap" id="batchLoadMoreWrap" style="display:none">
+                <button type="button" class="btn soft sm" id="batchLoadMoreBtn"></button>
+              </div>
             </div>
+          </div>
+
+          <!-- Mode B: Single Employee Predictor & What-If -->
+          <div id="empScoreMode" style="display:none;flex-direction:column;gap:16px">
+            <div class="split">
+            <div class="pred-form-col">
+              <div class="pred-score-head">
+                <button type="button" class="link-btn" id="backToEmpListBtn" data-i18n="btnBackEmployees">← Back to employees</button>
+                <h1 class="hr-page-title" id="scoreModeTitle">Employees</h1>
+                <div class="mut" id="scoreModeSub"></div>
+              </div>
+              <div class="c pred-form-card">
+              <div id="ibmPredictorFields">
+                <div class="pill-filters pred-group-tabs" id="predGroupTabs" role="tablist">
+                  <button type="button" class="on" data-pg="all" data-i18n="filterAll">All</button>
+                </div>
+
+                <div class="pred-group active" data-pg-pane="0">
+                  <div class="fld-grid">
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fAge">Age</span><b class="num-tabular" id="valAge">29</b></span>
+                      <input type="range" id="fAge" min="18" max="60" step="1" value="29" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fDist">Distance From Home (km)</span><b class="num-tabular" id="valDist">12</b></span>
+                      <input type="range" id="fDistance" min="1" max="30" step="1" value="12" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fDept">Department</span></span>
+                      <select class="sel" id="fDepartment" style="margin-bottom:0">
+                        <option value="Sales">Sales</option>
+                        <option value="Research & Development">Research & Development</option>
+                        <option value="Human Resources">Human Resources</option>
+                      </select>
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fRole">Job Role</span></span>
+                      <select class="sel" id="fJobRole" style="margin-bottom:0">
+                        <option value="Sales Executive">Sales Executive</option>
+                        <option value="Sales Representative">Sales Representative</option>
+                        <option value="Research Scientist">Research Scientist</option>
+                        <option value="Laboratory Technician">Laboratory Technician</option>
+                        <option value="Manufacturing Director">Manufacturing Director</option>
+                        <option value="Healthcare Representative">Healthcare Representative</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Research Director">Research Director</option>
+                        <option value="Human Resources">Human Resources</option>
+                      </select>
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fTravel">Business Travel</span></span>
+                      <select class="sel" id="fTravel" style="margin-bottom:0">
+                        <option value="Non-Travel">Non-Travel</option>
+                        <option value="Travel_Rarely" selected>Travel Rarely</option>
+                        <option value="Travel_Frequently">Travel Frequently</option>
+                      </select>
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fMarital">Marital Status</span></span>
+                      <select class="sel" id="fMarital" style="margin-bottom:0">
+                        <option value="Single">Single</option>
+                        <option value="Married" selected>Married</option>
+                        <option value="Divorced">Divorced</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="pred-group active" data-pg-pane="1">
+                  <div class="fld-grid">
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fIncome">Monthly Income ($)</span><b class="num-tabular" id="valIncome">3200</b></span>
+                      <input type="range" id="fIncome" min="1000" max="20000" step="100" value="3200" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fStock">Stock Option Level</span><b class="num-tabular" id="valStock">0</b></span>
+                      <input type="range" id="fStock" min="0" max="3" step="1" value="0" />
+                    </label>
+                  </div>
+                  <div class="pred-toggle-row">
+                    <span style="font-size:14px;font-weight:500" data-i18n="fOT">OverTime</span>
+                    <button class="btn sm" id="otToggleBtn" type="button" aria-pressed="true">Yes</button>
+                  </div>
+                </div>
+
+                <div class="pred-group active" data-pg-pane="2">
+                  <div class="fld-grid">
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fJobSat">Job Satisfaction (1–4)</span><b class="num-tabular" id="valJobSat">2</b></span>
+                      <input type="range" id="fJobSat" min="1" max="4" step="1" value="2" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fWorkLife">Work-Life Balance (1–4)</span><b class="num-tabular" id="valWorkLife">2</b></span>
+                      <input type="range" id="fWorkLife" min="1" max="4" step="1" value="2" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fEnvSat">Environment Satisfaction (1–4)</span><b class="num-tabular" id="valEnvSat">3</b></span>
+                      <input type="range" id="fEnvSat" min="1" max="4" step="1" value="3" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fYearsCo">Years at Company</span><b class="num-tabular" id="valYearsCo">2</b></span>
+                      <input type="range" id="fYearsCompany" min="0" max="30" step="1" value="2" />
+                    </label>
+                    <label class="fld">
+                      <span class="fl"><span data-i18n="fYearsPromo">Years Since Last Promotion</span><b class="num-tabular" id="valYearsPromo">1</b></span>
+                      <input type="range" id="fYearsPromo" min="0" max="15" step="1" value="1" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div id="dynamicPredictorFields" class="fld-grid" style="display:none"></div>
+
+              <div class="error-banner" id="predictError"></div>
+              <div class="pred-form-foot">
+                <button class="btn p" id="runPredictBtn" type="button" style="flex:1" data-i18n="btnPredict">Score employee</button>
+              </div>
+            </div>
+            </div>
+
+            <div class="predictor-results">
+              <div class="risk-hero-card">
+                <div class="mut" data-i18n="risk">Estimated chance of leaving</div>
+                <div class="risk-hero-row">
+                  <div class="risk-hero-num num-tabular" id="gaugeText">0%</div>
+                  <span class="bd" id="gaugeBadge">—</span>
+                </div>
+                <div class="risk-bar-track">
+                  <div class="risk-bar-fill" id="riskBarFill" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="c">
+                <h2 class="h" data-i18n="explain">Why</h2>
+                <div id="shapList" class="why-list"></div>
+              </div>
+
+              <div class="c">
+                <h2 class="h" data-i18n="playbookTitle">What would help most</h2>
+                <ul class="help-list" id="playbookList"></ul>
+              </div>
+
+              <div class="c whatif-tray" id="whatIfCard">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+                  <h2 class="h" style="margin:0" data-i18n="whatif">What-If Retention Simulator</h2>
+                  <span class="bd" id="whatIfProBadge" style="display:none;background:var(--warn-bg);color:var(--warn-ink)" data-i18n="proRequired">Pro Plan</span>
+                </div>
+                <div id="whatIfBody">
+                  <div id="simOtRow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                    <span style="font-size:14px" data-i18n="offOT">Remove OverTime</span>
+                    <button class="btn soft sm" id="simOtBtn" type="button" aria-pressed="false">Off</button>
+                  </div>
+                  <div id="simPromoRow" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+                    <span style="font-size:14px" data-i18n="simPromote">Promote Now (reset promo years)</span>
+                    <button class="btn soft sm" id="simPromoBtn" type="button" aria-pressed="false">Off</button>
+                  </div>
+                  <label class="fld" id="simHikeRow">
+                    <span class="fl"><span data-i18n="hike">Salary hike</span><b class="num-tabular" id="valSimHike">+0%</b></span>
+                    <input type="range" id="simHikeRange" min="0" max="30" step="1" value="0" />
+                  </label>
+                  <label class="fld" id="simSatRow">
+                    <span class="fl"><span data-i18n="simJobSat">Boost Job Satisfaction</span><b class="num-tabular" id="valSimJobSat">+0</b></span>
+                    <input type="range" id="simJobSatRange" min="0" max="3" step="1" value="0" />
+                  </label>
+                  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border)">
+                    <div>
+                      <div class="mut" data-i18n="sim">Simulated risk</div>
+                      <div class="num-tabular" id="simScoreVal" style="font-size:32px;font-weight:700;color:var(--ink)">0%</div>
+                    </div>
+                    <span class="bd num-tabular" id="simDeltaBadge" style="background:var(--ok-bg);color:var(--ok-ink)">0%</span>
+                    <span class="mut"><span data-i18n="vs">vs. current</span> <span class="num-tabular" id="simBaseVal">—</span></span>
+                  </div>
+                  <div class="roi-box" id="roiBox">
+                    <div class="roi-item"><span class="mut" data-i18n="roiReplace">Est. replacement cost</span><b class="num-tabular" id="roiReplaceVal">—</b></div>
+                    <div class="roi-item"><span class="mut" data-i18n="roiCost">Annual hike cost</span><b class="num-tabular" id="roiCostVal">$0</b></div>
+                  </div>
+                </div>
+                <div id="whatIfLockedMsg" class="mut" style="display:none;padding-top:8px" data-i18n="whatIfLocked">Upgrade to Pro or Enterprise in Admin to unlock What-If retention simulations.</div>
+              </div>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <!-- SCREEN 2: MODEL PERFORMANCE -->
+        <section class="pg" id="screen-2">
+          <div class="c" style="padding:0">
+            <div style="padding:20px 20px 0"><h2 class="h" data-i18n="cmp">Model Comparison</h2></div>
             <div style="overflow-x:auto">
               <table class="t">
                 <thead>
                   <tr>
-                    <th scope="col" data-i18n="cEmp">Employee</th>
-                    <th scope="col" data-i18n="cDept2">Department</th>
-                    <th scope="col" data-i18n="cRole">Job Role</th>
-                    <th scope="col" data-i18n="cIncome">Income</th>
-                    <th scope="col" data-i18n="cOTCol">OverTime</th>
-                    <th scope="col"><button class="th" id="sortScoreBtn" type="button"><span data-i18n="cScore">Risk Score</span> <span id="sortArrow">↓</span></button></th>
-                    <th scope="col" data-i18n="cFactor">Top Risk Factor</th>
-                    <th scope="col" data-i18n="cAction">Action</th>
+                    <th scope="col" style="width:32%" data-i18n="mdl">Model</th>
+                    <th scope="col" style="width:17%">ROC-AUC</th>
+                    <th scope="col" style="width:17%">F1-Score</th>
+                    <th scope="col" style="width:17%" data-i18n="rec">Recall</th>
+                    <th scope="col" style="width:17%" data-i18n="prec">Precision</th>
                   </tr>
                 </thead>
-                <tbody id="batchTableBody"></tbody>
+                <tbody id="modelsTableBody"></tbody>
               </table>
             </div>
+            <div class="mut" id="modelNote" style="padding:12px 20px 16px" data-i18n="note">Stratified 80/20 evaluation on 1,470 IBM HR records with class-imbalance handling.</div>
           </div>
-        </div>
-      </section>
 
-      <!-- SCREEN 3: MODEL PERFORMANCE -->
-      <section class="pg" id="screen-3">
-        <div class="c" style="padding:0">
-          <div style="padding:20px 20px 0"><h2 class="h" data-i18n="cmp">Model Comparison</h2></div>
-          <div style="overflow-x:auto">
-            <table class="t">
-              <thead>
-                <tr>
-                  <th scope="col" style="width:32%" data-i18n="mdl">Model</th>
-                  <th scope="col" style="width:17%">ROC-AUC</th>
-                  <th scope="col" style="width:17%">F1-Score</th>
-                  <th scope="col" style="width:17%" data-i18n="rec">Recall</th>
-                  <th scope="col" style="width:17%" data-i18n="prec">Precision</th>
-                </tr>
-              </thead>
-              <tbody id="modelsTableBody"></tbody>
-            </table>
+          <div class="split">
+            <div class="c" style="flex:1 1 360px">
+              <h2 class="h" data-i18n="conf">Confusion Matrix</h2>
+              <div class="cm-grid" id="confusionMatrixGrid"></div>
+            </div>
+            <div class="c" style="flex:1.2 1 400px">
+              <h2 class="h" data-i18n="byJobRoleTitle">Attrition Rate by Job Role</h2>
+              <div id="jobRoleBars"></div>
+            </div>
           </div>
-          <div class="mut" id="modelNote" style="padding:12px 20px 16px" data-i18n="note">Stratified 80/20 evaluation on 1,470 IBM HR records with class-imbalance handling.</div>
-        </div>
 
-        <div class="split">
-          <div class="c" style="flex:1 1 360px">
-            <h2 class="h" data-i18n="conf">Confusion Matrix</h2>
-            <div class="cm-grid" id="confusionMatrixGrid"></div>
+          <div class="split">
+            <div class="c">
+              <h2 class="h" data-i18n="cDept">Attrition Rate by Department</h2>
+              <div id="deptBars"></div>
+            </div>
+            <div class="c">
+              <h2 class="h" data-i18n="cOT">OverTime vs. Attrition</h2>
+              <div id="otBars"></div>
+            </div>
           </div>
-          <div class="c" style="flex:1.2 1 400px">
-            <h2 class="h" data-i18n="byJobRoleTitle">Attrition Rate by Job Role</h2>
-            <div id="jobRoleBars"></div>
-          </div>
-        </div>
-      </section>
+
+          <div id="modelRetrainSection"></div>
+        </section>
+
+        <!-- SCREEN 3: HR EMPLOYEES & PORTAL PROVISIONING -->
+        <section class="pg" id="screen-3"></section>
+
+        <!-- SCREEN 4: HR PULSE SURVEYS -->
+        <section class="pg" id="screen-4"></section>
+
+        <!-- SCREEN 5: HR EMPLOYEE REQUESTS -->
+        <section class="pg" id="screen-5"></section>
+
+        <!-- SCREEN 7: EXECUTIVE REPORTS -->
+        <section class="pg" id="screen-7"></section>
+      </main>
     </div>
   </div>
 
+  <!-- ================= VIEW: EMPLOYEE PORTAL (#/portal) ================= -->
+  <div id="view-portal" class="route-view"></div>
+
+  <!-- ================= VIEW: PLATFORM ADMIN (#/admin) ================= -->
+  <div id="view-admin" class="route-view"></div>
+
+  <!-- ================= MODAL (Privacy / Terms / Demo Password Reset) ================= -->
+  <div id="appModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="margin:0">Modal</h3>
+        <button type="button" class="btn sm" id="modalCloseBtn">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="/static/i18n.js"></script>
+  <script src="/static/views_saas.js"></script>
+  <script src="/static/views_hr.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -12,3 +12,8 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Runtime SaaS Storage
+storage/
+models/workspaces/
+reports/workspaces/
